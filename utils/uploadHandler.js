@@ -57,4 +57,9 @@ module.exports = {
         limits: 5 * 1025 * 1025,
         fileFilter: filterUserImport
     }),
+    // Generic upload (any mimetype). Useful for chat/message attachments.
+    uploadAny: multer({
+        storage: storage,
+        limits: 20 * 1024 * 1024,
+    }),
 }

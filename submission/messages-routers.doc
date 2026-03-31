@@ -1,0 +1,102 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>NNPTUD-S3 - Messages Routers (Postman)</title>
+    <style>
+      body { font-family: "Times New Roman", serif; font-size: 12pt; }
+      h1, h2 { margin: 0.2in 0 0.1in 0; }
+      .meta { margin: 0 0 0.2in 0; }
+      pre { background: #f4f4f4; padding: 10px; border: 1px solid #ddd; white-space: pre-wrap; }
+      .box { border: 1px solid #000; padding: 8px; margin: 0.1in 0 0.2in 0; }
+      .placeholder { border: 2px dashed #777; padding: 14px; margin: 0.1in 0 0.2in 0; color: #444; }
+      .small { font-size: 10.5pt; }
+      table { border-collapse: collapse; width: 100%; }
+      td, th { border: 1px solid #000; padding: 6px; vertical-align: top; }
+    </style>
+  </head>
+  <body>
+    <h1>API Messages - 3 Routers</h1>
+    <p class="meta small">
+      Project: <b>NNPTUD-S3</b><br/>
+      Base URL (local): <b>http://localhost:3000</b><br/>
+      Auth: Header <b>Authorization</b> = JWT token (hoac cookie <b>LOGIN_NNPTUD_S3</b>)<br/>
+      Schema message:
+    </p>
+    <pre>{
+  "from": "userId",
+  "to": "userId",
+  "messageContent": {
+    "type": "file|text",
+    "text": "string"
+  }
+}</pre>
+
+    <h2>1) GET /api/v1/messages/:userID</h2>
+    <div class="box">
+      <b>Muc dich:</b> Lay toan bo message giua user hien tai va <b>:userID</b> (2 chieu: from=me,to=userID va from=userID,to=me).<br/>
+      <b>URL:</b> <span class="small">GET http://localhost:3000/api/v1/messages/&lt;userID&gt;</span><br/>
+      <b>Header:</b> Authorization: &lt;token&gt;
+    </div>
+    <div class="placeholder">
+      Dan screenshot Postman (GET /api/v1/messages/:userID) vao day
+    </div>
+
+    <h2>2) POST /api/v1/messages</h2>
+    <div class="box">
+      <b>Muc dich:</b> Gui message tu user hien tai den <b>to</b>.<br/>
+      <b>URL:</b> <span class="small">POST http://localhost:3000/api/v1/messages</span><br/>
+      <b>Header:</b> Authorization: &lt;token&gt;
+    </div>
+
+    <p><b>2.1) Gui text (JSON)</b></p>
+    <pre>{
+  "to": "&lt;userID&gt;",
+  "messageContent": {
+    "type": "text",
+    "text": "Xin chao"
+  }
+}</pre>
+    <div class="placeholder">
+      Dan screenshot Postman (POST text) vao day
+    </div>
+
+    <p><b>2.2) Gui file (multipart/form-data)</b></p>
+    <p class="small">
+      Form-data fields:
+      <br/>- to: &lt;userID&gt;
+      <br/>- file: (chon 1 file bat ky)
+      <br/>Server se tu gan: messageContent.type = "file", messageContent.text = path (vi du: uploads/xxx.png)
+    </p>
+    <div class="placeholder">
+      Dan screenshot Postman (POST file) vao day
+    </div>
+
+    <h2>3) GET /api/v1/messages</h2>
+    <div class="box">
+      <b>Muc dich:</b> Lay <b>message cuoi cung</b> cua moi user da tung nhan tin voi user hien tai (2 chieu).<br/>
+      <b>URL:</b> <span class="small">GET http://localhost:3000/api/v1/messages</span><br/>
+      <b>Header:</b> Authorization: &lt;token&gt;
+    </div>
+    <div class="placeholder">
+      Dan screenshot Postman (GET /api/v1/messages) vao day
+    </div>
+
+    <h2>Ghi chu</h2>
+    <table>
+      <tr>
+        <th>Truong hop</th>
+        <th>Mo ta</th>
+      </tr>
+      <tr>
+        <td>Token</td>
+        <td>Dang nhap lay token tu <b>POST /api/v1/auth/login</b>, sau do set vao header Authorization.</td>
+      </tr>
+      <tr>
+        <td>Upload rieng</td>
+        <td>Neu muon, co the upload file truoc bang <b>POST /api/v1/upload/an_image</b> de lay path, roi POST message voi type=file,text=path.</td>
+      </tr>
+    </table>
+  </body>
+</html>
+
