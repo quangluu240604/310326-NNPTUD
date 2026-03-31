@@ -10,29 +10,57 @@ let crypto = require('crypto')
 let { sendMail } = require('../utils/mailHandler')
 let mongoose = require('mongoose');
 let cartSchema = require('../schemas/carts')
+let userModel = require('../schemas/users')
 
 
 
 router.post('/register', RegisterValidator, validationResult, async function (req, res, next) {
-    let session = await mongoose.startSession();
-    session.startTransaction()
     try {
-        let newItem = await userController.CreateAnUser(
-            req.body.username, req.body.password, req.body.email,
-            "69af870aaa71c433fa8dda8e", session
-        )
-        let newCart = new cartSchema({
-            user: newItem._id
-        })
-        await newCart.save({ session });
-        await newCart.populate('user');
-        await session.commitTransaction()
-        await session.endSession()
-        res.send(newCart);
-
+        // Preferred path: use transaction when MongoDB is a replica set/mongos.
+        let session = await mongoose.startSession();
+        session.startTransaction()
+        try {
+            let newItem = await userController.CreateAnUser(
+                req.body.username, req.body.password, req.body.email,
+                "69af870aaa71c433fa8dda8e", session
+            )
+            let newCart = new cartSchema({
+                user: newItem._id
+            })
+            await newCart.save({ session });
+            await newCart.populate('user');
+            await session.commitTransaction()
+            res.send(newCart);
+        } catch (err) {
+            await session.abortTransaction()
+            throw err;
+        } finally {
+            await session.endSession()
+        }
     } catch (err) {
-        await session.abortTransaction()
-        await session.endSession()
+        // Fallback: MongoDB standalone does not support transactions.
+        if (String(err?.message || '').includes('Transaction numbers are only allowed')) {
+            try {
+                let newItem = await userController.CreateAnUser(
+                    req.body.username, req.body.password, req.body.email,
+                    "69af870aaa71c433fa8dda8e"
+                )
+                try {
+                    let newCart = new cartSchema({ user: newItem._id })
+                    await newCart.save();
+                    await newCart.populate('user');
+                    res.send(newCart);
+                    return;
+                } catch (e) {
+                    // best-effort rollback
+                    try { await userModel.deleteOne({ _id: newItem._id }) } catch (_) { }
+                    throw e;
+                }
+            } catch (e) {
+                res.status(400).send({ message: e.message });
+                return;
+            }
+        }
         res.status(400).send({ message: err.message });
     }
 })

@@ -5,17 +5,24 @@ module.exports = {
     CreateAnUser: async function (username, password, email, role,session,
         fullName, avatarUrl, status, loginCount
     ) {
-        let newUser = new userModel({
+        let doc = {
             username: username,
             password: password,
             email: email,
-            fullName: fullName,
-            avatarUrl: avatarUrl,
-            status: status,
             role: role,
-            loginCount: loginCount
-        })
-        await newUser.save({session});
+        };
+        // Only set optional fields when they are explicitly provided so schema defaults apply.
+        if (fullName !== undefined) doc.fullName = fullName;
+        if (avatarUrl !== undefined) doc.avatarUrl = avatarUrl;
+        if (status !== undefined) doc.status = status;
+        if (loginCount !== undefined) doc.loginCount = loginCount;
+
+        let newUser = new userModel(doc)
+        if (session) {
+            await newUser.save({ session });
+        } else {
+            await newUser.save();
+        }
         return newUser;
     },
     FindUserByUsername: async function (username) {
